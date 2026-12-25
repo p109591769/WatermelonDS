@@ -18,9 +18,13 @@ internal fun selectPanelConfiguration(
     val isInternalFold = variant.displays.secondaryScreenDisplay == null &&
         (supportsFlatFold || variant.folds.isNotEmpty())
     if (!isInternalFold) {
-        val effective = if (variant.displays.secondaryScreenDisplay == null) external else external.copy(
-            keepAspectRatio = keepPanelRatio, internalFillHeight = false, internalFillWidth = false, externalFillHeight = false, externalFillWidth = false,
-        )
+        val effective = if (variant.displays.secondaryScreenDisplay == null) {
+            external.copy(preset = availableDualScreenPreset(external.preset, false))
+        } else {
+            external.copy(
+                keepAspectRatio = keepPanelRatio, internalFillHeight = false, internalFillWidth = false, externalFillHeight = false, externalFillWidth = false,
+            )
+        }
         return effective to externalSameSize
     }
     return DualScreenPresetConfiguration(
