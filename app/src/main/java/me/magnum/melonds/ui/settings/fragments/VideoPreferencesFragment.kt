@@ -37,7 +37,6 @@ import me.magnum.melonds.domain.model.DualScreenPreset
 import me.magnum.melonds.domain.model.ExternalDisplayMode
 import me.magnum.melonds.impl.layout.SecondaryDisplaySelector
 import me.magnum.melonds.impl.layout.observeFoldWindow
-import me.magnum.melonds.impl.layout.availableDualScreenPreset
 import me.magnum.melonds.ui.emulator.render.GamePanelActivity
 import me.magnum.melonds.domain.model.ScreenAlignment
 import me.magnum.melonds.domain.model.VulkanDriverInfo
@@ -1706,11 +1705,6 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         if (hasFoldObservation) singlePanelPresetPreference.panelRatio.enter(
             me.magnum.melonds.domain.model.layout.LayoutConfiguration.LayoutPanelMode.forWindow(available, foldInterior.value)
         )
-        if (!available) {
-            val preset = settingsRepository.getDualScreenPreset()
-            val availablePreset = availableDualScreenPreset(preset, false)
-            if (preset != availablePreset) settingsRepository.setDualScreenPreset(availablePreset)
-        }
         updateDualScreenPresetSummary()
     }
 
