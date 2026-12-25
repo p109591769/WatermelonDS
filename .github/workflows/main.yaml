@@ -1,4 +1,4 @@
-name: Build Debug APK
+name: Build Release APK
 
 on:
   workflow_dispatch:
@@ -32,13 +32,31 @@ jobs:
         run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 
-      - name: Build Debug APK
+      - name: Generate temporary signing key
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/keystore.jks"
+          KEYSTORE_PASS="watermelonds123"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_PATH" \
+            -alias melonds \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$KEYSTORE_PASS" \
+            -keypass "$KEYSTORE_PASS" \
+            -dname "CN=WatermelonDS, OU=Custom, O=Custom, L=NA, ST=NA, C=US"
+          echo "MELONDS_KEYSTORE=$KEYSTORE_PATH" >> local.properties
+          echo "MELONDS_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> local.properties
+          echo "MELONDS_KEY_ALIAS=melonds" >> local.properties
+          echo "MELONDS_KEY_PASSWORD=$KEYSTORE_PASS" >> local.properties
+
+      - name: Build Release APK
         run: |
           chmod +x ./gradlew
-          ./gradlew :app:assembleGitHubProdDebug
+          ./gradlew :app:assembleGitHubProdRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WatermelonDS-debug-apk
-          path: app/build/outputs/apk/gitHubProd/debug/*.apk
+          name: WatermelonDS-release-apk
+          path: app/build/outputs/apk/gitHubProd/release/*.apk
