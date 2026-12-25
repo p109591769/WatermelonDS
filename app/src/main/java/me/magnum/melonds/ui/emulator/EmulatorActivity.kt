@@ -1734,11 +1734,7 @@ open class EmulatorActivity : AppCompatActivity() {
         showExternalDisplay(secondaryDisplay.takeIf { PhantomPlayer.current == null || phantomPlayerResumed })
         if (presentation == null) {
             val availablePreset = availableDualScreenPreset(viewModel.dualScreenPreset.value, false)
-            if (viewModel.dualScreenPreset.value != availablePreset) {
-                viewModel.setDualScreenPreset(availablePreset)
-                applyDualScreenPresetSwapState(availablePreset)
-            }
-
+            applyDualScreenPresetSwapState(availablePreset)
         }
         gameDisplayOwner?.let { owner ->
             val occupied = setOfNotNull(currentDisplay.displayId, presentation?.display?.displayId)
@@ -1838,25 +1834,8 @@ open class EmulatorActivity : AppCompatActivity() {
             }
             if (!viewModel.emulatorState.value.isRunning()) return@launch
             viewModel.pauseEmulator(false)
-
-            activeOverlays.addActiveOverlay(EmulatorOverlay.SWITCH_NEW_ROM_DIALOG)
-            AlertDialog.Builder(this@EmulatorActivity)
-                    .setTitle(getString(R.string.title_emulator_running))
-                    .setMessage(getString(R.string.message_stop_emulation))
-                    .setPositiveButton(R.string.ok) { _, _ ->
-                        setIntent(intent)
-                        viewModel.relaunchWithNewArgs(launchArgs)
-                    }
-                    .setNegativeButton(R.string.no) { dialog, _ ->
-                        dialog.cancel()
-                    }
-                    .setOnDismissListener {
-                        activeOverlays.removeActiveOverlay(EmulatorOverlay.SWITCH_NEW_ROM_DIALOG)
-                    }
-                    .setOnCancelListener {
-                        viewModel.resumeEmulator()
-                    }
-                    .show()
+            setIntent(intent)
+            viewModel.relaunchWithNewArgs(launchArgs)
         }
     }
 
